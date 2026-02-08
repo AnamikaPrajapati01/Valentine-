@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Quicksand:wght@300..700&family=Great+Vibes&display=swap');
+
+        :root {
+            --rose: #ff4d6d;
+            --rose-light: #ffb3c1;
+            --deep-red: #800f2f;
+            --bg-dark: #1a0b16;
+            --glass: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #1a0b16 0%, #4d021c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 40px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-light);
+            font-size: 2.6rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* The Circle Stage */
+        .stage {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 25px;
+            position: relative;
+        }
+
+        .circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid var(--rose);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px;
+            overflow: hidden;
+            box-shadow: 0 0 30px var(--rose);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .message-box {
+            min-height: 90px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message {
+            font-family: 'Great Vibes', cursive;
+            color: white;
+            font-size: 2.5rem;
+            line-height: 1.1;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            height: 100px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 16px 45px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #yes-btn {
+            background: linear-gradient(135deg, var(--rose), var(--deep-red));
+            color: white;
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        #no-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--rose-light);
+            border: 1px solid var(--rose);
+            position: relative;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 25px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Success screen */
+        #success {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a0b16 0%, #4d021c 100%);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 5.5rem;
+            color: var(--rose);
+            margin-top: 20px;
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from {
+                text-shadow: 0 0 10px var(--rose);
+                transform: scale(1);
+            }
+
+            to {
+                text-shadow: 0 0 30px var(--rose-light), 0 0 40px var(--rose);
+                transform: scale(1.05);
+            }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            25% {
+                transform: scale(1.05) rotate(4deg);
+            }
+
+            75% {
+                transform: scale(1.05) rotate(-4deg);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .title {
+                font-size: 2.1rem;
+            }
+
+            .message {
+                font-size: 1.9rem;
+            }
+
+            .success-title {
+                font-size: 3.5rem;
+            }
+
+            .circle {
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div class="main-container">
+        <div class="card" id="mainCard">
+            <h1 class="title">To My World...</h1>
+            <div class="stage">
+                <div class="circle" id="circle">
+                    <!-- Starting with YOUR provided bubu gif -->
+                    <img id="image" src="bubu-rose-bubu-sweet.gif" alt="Asking bear">
+                </div>
+            </div>
+            <div class="message-box">
+                <p class="message" id="message">Will you be my Valentine? ❤️</p>
+            </div>
+            <div class="buttons">
+                <button class="btn" id="yes-btn">Yes</button>
+                <button class="btn" id="no-btn">No</button>
+            </div>
+            <p class="hint" id="status">PERSISTENCE LEVEL: 1</p>
+        </div>
+    </div>
+
+    <div id="success">
+        <div class="circle"
+            style="width: 280px; height: 280px; border: 8px solid var(--rose); box-shadow: 0 0 50px var(--rose);">
+            <img src="happy.gif" alt="Happy Celebration">
+        </div>
+        <h1 class="success-title">I'm the luckiest person! ❤️</h1>
+        <p
+            style="color: white; font-size: 1.6rem; font-family: 'Playfair Display', serif; font-style: italic; margin-top: 15px;">
+            You've made my entire year!</p>
+        <button class="btn" style="margin-top: 50px; background: white; color: var(--rose);"
+            onclick="location.reload()">Return 💖</button>
+    </div>
+
+    <script>
+        class ValentineGame {
+            constructor() {
+                this.noBtn = document.getElementById('no-btn');
+                this.yesBtn = document.getElementById('yes-btn');
+                this.image = document.getElementById('image');
+                this.messageText = document.getElementById('message');
+                this.status = document.getElementById('status');
+                this.circle = document.getElementById('circle');
+
+                this.clicks = 0;
+                this.yesScale = 1;
+
+                // Using YOUR provided local GIF files in specific order
+                this.sadGifs = [
+                    "bubu-rose-bubu-sweet.gif", // Stage 0 (Initial)
+                    "sad.gif",                  // Click 1
+                    "sad-cute.gif",             // Click 2
+                    "sad-cute (1).gif",          // Click 3
+                    "1629624512_82387_gif-url.gif", // Click 4
+                    "6556671046c485e666780b9e5e52edb5.gif", // Click 5
+                    "cute-fingers-fixed-cat.gif", // Click 6
+                    "giphy.gif"                 // Click 7
+                ];
+
+                this.messages = [
+                    "Will you be my Valentine? ❤️",
+                    "Are you really sure? 🥺",
+                    "Think about my feelings... 😿",
+                    "I'll give you double cuddles! 🫂",
+                    "Look at these sad eyes... 👀",
+                    "I'm going to pout all day! 😤",
+                    "Don't be so cold to me... ❄️",
+                    "My heart is breaking! ;(",
+                    "I'll never leave you alone! ❤️",
+                    "It's destiny. Just say Yes! 🥰"
+                ];
+
+                this.init();
+            }
+
+            init() {
+                this.noBtn.addEventListener('click', () => this.handleNo());
+                this.yesBtn.addEventListener('click', () => this.handleYes());
+                this.setupParticleHearts();
+            }
+
+            async handleNo() {
+                this.clicks++;
+
+                // Visual feedback - Shake the circle
+                this.circle.classList.add('shake');
+                setTimeout(() => this.circle.classList.remove('shake'), 400);
+
+                // Move the NO button randomly
+                const maxX = window.innerWidth - this.noBtn.offsetWidth - 20;
+                const maxY = window.innerHeight - this.noBtn.offsetHeight - 20;
+                this.noBtn.style.position = 'fixed';
+                this.noBtn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+                this.noBtn.style.top = Math.max(10, Math.random() * maxY) + 'px';
+
+                // Grow YES Button exponentially
+                this.yesScale += 0.6;
+                this.yesBtn.style.transform = `scale(${this.yesScale})`;
+
+                // Update stage visuals with local GIFs
+                // Show a DIFFERENT gif for each click (starting from index 1)
+                const gifIndex = Math.min(this.clicks, this.sadGifs.length - 1);
+                this.image.src = this.sadGifs[gifIndex];
+
+                this.status.innerText = `LEVEL: ${this.clicks} - PERSISTENCE`;
+
+                // Typewriter message
+                const msgIndex = Math.min(this.clicks, this.messages.length - 1);
+                this.type(this.messages[msgIndex]);
+
+                // Force choice at level 5
+                if (this.clicks >= 5) {
+                    this.noBtn.style.display = 'none';
+                    this.status.innerText = "❤️ DESTINY REACHED ❤️";
+                }
+            }
+
+            async type(text) {
+                this.messageText.innerHTML = '';
+                for (let char of text) {
+                    this.messageText.innerHTML += char;
+                    await new Promise(r => setTimeout(r, 35));
+                }
+            }
+
+            handleYes() {
+                document.getElementById('success').style.display = 'flex';
+                // happy.gif is already set in the success overlay HTML
+            }
+
+            setupParticleHearts() {
+                const canvas = document.getElementById('canvas');
+                const ctx = canvas.getContext('2d');
+                let hearts = [];
+
+                const resize = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+
+                class Heart {
+                    constructor() { this.reset(); }
+                    reset() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = canvas.height + 20;
+                        this.size = Math.random() * 8 + 5;
+                        this.speed = Math.random() * 1.5 + 0.5;
+                        this.opacity = Math.random() * 0.4 + 0.1;
+                    }
+                    update() {
+                        this.y -= this.speed;
+                        this.x += Math.sin(this.y / 60) * 1.2;
+                        if (this.y < -30) this.reset();
+                    }
+                    draw() {
+                        ctx.globalAlpha = this.opacity;
+                        ctx.font = `${this.size * 2}px serif`;
+                        ctx.fillText('❤️', this.x, this.y);
+                    }
+                }
+
+                for (let i = 0; i < 35; i++) hearts.push(new Heart());
+
+                const loop = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    hearts.forEach(h => { h.update(); h.draw(); });
+                    requestAnimationFrame(loop);
+                };
+
+                window.addEventListener('resize', resize);
+                resize();
+                loop();
+            }
+        }
+
+        window.onload = () => new ValentineGame();
+    </script>
+</body>
+
+</html>
